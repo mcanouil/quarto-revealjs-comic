@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Refactoring
+
+- build: Update the vendored Lua modules to 2.15.0 and the schema validator to `schema-v2.5.0`.
+- refactor: Check the document configuration, the `comic-revealjs` format options and the attributes of each div and heading against the extension schema. The schema declares none of these yet, so no document reports anything new.
+
 ## 1.1.2 (2026-09-23)
 
 ### Bug Fixes
