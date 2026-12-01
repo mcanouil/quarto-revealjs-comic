@@ -17,6 +17,25 @@
 
 local helpers = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/pandoc-helpers.lua"):gsub("%.lua$", ""))
 
+local schema = require(quarto.utils.resolve_path("_vendor/quarto-wizard/schema.lua"):gsub("%.lua$", ""))
+local check = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/schema-check.lua"):gsub("%.lua$", ""))
+
+local EXTENSION_NAME = "comic"
+local FORMAT_NAME = "comic-revealjs"
+
+-- The schema check, built once. The validator is injected so the two vendored
+-- sources stay independent of where the other was placed. A schema that cannot
+-- be read is reported by the module and the render carries on.
+local checker = check.new(schema, EXTENSION_NAME)
+
+-- Check the document configuration, then the format options. `options` must
+-- run before `format`. The metadata is returned unchanged.
+local function Meta(meta)
+  checker:options(meta)
+  checker:format(FORMAT_NAME)
+  return meta
+end
+
 local bubble_classes = {
   speech    = "speech-bubble",
   thought   = "bubble-thought",
@@ -29,6 +48,8 @@ local function Div(el)
   if not quarto.doc.is_format("revealjs") then
     return nil
   end
+
+  checker:element(el)
 
   for source_class, wrapper_class in pairs(bubble_classes) do
     if helpers.has_class(el.classes, source_class) then
@@ -52,6 +73,8 @@ local function Header(el)
   if not quarto.doc.is_format("revealjs") then
     return nil
   end
+
+  checker:element(el)
   if (el.level ~= 1 and el.level ~= 2) or not helpers.has_class(el.classes, "section") then
     return nil
   end
@@ -213,6 +236,7 @@ local function Pandoc(doc)
 end
 
 return {
+  { Meta = Meta },
   { Div = Div, Header = Header },
   { Pandoc = Pandoc },
 }
