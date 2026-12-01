@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.3 (2026-12-01)
+
 ### Refactoring
 
 - build: Update the vendored Lua modules to 2.15.0 and the schema validator to `schema-v2.5.0`.
