@@ -30,8 +30,9 @@ extensions:
     enabled: false
 ```
 
-A page with the switch off renders without the bubbles, chapter numbers and callouts.
+A page with the switch off skips the comic filter, so divs and headings get no bubble wrappers or chapter numbers.
 The `bam` and `boom` shortcodes print nothing on that page.
+The theme and the Reveal.js plugins still apply.
 The default is `true`.
 
 ## Documentation
