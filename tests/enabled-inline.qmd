@@ -1,0 +1,7 @@
+---
+title: "enabled-inline"
+---
+
+## Inline
+
+Before {{< bam "POW!" >}} and {{< boom "BOOM!" >}} after.

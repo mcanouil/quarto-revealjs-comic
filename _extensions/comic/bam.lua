@@ -56,25 +56,29 @@ local EXTENSION_NAME = "comic"
 --- render carries on: a configuration file must not stop a document.
 local checker = check.new(schema, EXTENSION_NAME)
 
-return {
-  ["bam"] = function(args, kwargs)
-    checker:call("bam", args, kwargs)
+--- `check.shortcode` checks the document options once and renders nothing when
+--- `extensions.comic.enabled` is false.
+local function bam(args, kwargs)
+  checker:call("bam", args, kwargs)
 
-    if not quarto.doc.is_format("revealjs") then
-      return pandoc.Null()
-    end
-    local text = "BAM!"
-    if args and args[1] then
-      text = pandoc.utils.stringify(args[1])
-    end
-    local classes, style, data = callout.attributes("action-callout", "action", "yellow", kwargs)
-    local html = string.format(
-      '<div class="%s"%s%s>%s</div>',
-      classes,
-      style,
-      data,
-      str.escape_html(text)
-    )
-    return pandoc.RawBlock("html", html)
-  end,
+  if not quarto.doc.is_format("revealjs") then
+    return pandoc.Null()
+  end
+  local text = "BAM!"
+  if args and args[1] then
+    text = pandoc.utils.stringify(args[1])
+  end
+  local classes, style, data = callout.attributes("action-callout", "action", "yellow", kwargs)
+  local html = string.format(
+    '<div class="%s"%s%s>%s</div>',
+    classes,
+    style,
+    data,
+    str.escape_html(text)
+  )
+  return pandoc.RawBlock("html", html)
+end
+
+return {
+  ["bam"] = check.shortcode(checker, bam),
 }

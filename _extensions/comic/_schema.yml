@@ -1,6 +1,12 @@
 # Schema for the comic extension
 $schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
 
+options:
+  enabled:
+    type: boolean
+    default: true
+    description: "Enable or disable comic."
+
 shortcodes:
   bam:
     description: "Render an inline action callout as a skewed, ink-outlined comic burst."
