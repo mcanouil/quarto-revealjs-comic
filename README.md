@@ -19,6 +19,21 @@ quarto add mcanouil/quarto-revealjs-comic@1.1.3
 This will install the extension under the `_extensions` subdirectory.
 If you're using version control, you will want to check in this directory.
 
+## Turning it off
+
+Set `enabled: false` under `extensions.comic` to switch the extension off.
+Do this in the front matter of one page, or in `_quarto.yml` for a whole project.
+
+```yaml
+extensions:
+  comic:
+    enabled: false
+```
+
+A page with the switch off renders without the bubbles, chapter numbers and callouts.
+The `bam` and `boom` shortcodes print nothing on that page.
+The default is `true`.
+
 ## Documentation
 
 The full documentation lives at <https://m.canouil.dev/quarto-revealjs-comic/>: every slide class, the bubble divs, the fragment entrances, how they compose, and a deck built by the site itself.

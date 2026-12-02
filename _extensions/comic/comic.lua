@@ -235,8 +235,10 @@ local function Pandoc(doc)
   return doc
 end
 
-return {
+-- `check.guard` reads `extensions.comic.enabled` first and leaves the document
+-- as it is when the switch is off.
+return check.guard(checker, {
   { Meta = Meta },
   { Div = Div, Header = Header },
   { Pandoc = Pandoc },
-}
+})

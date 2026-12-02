@@ -1,0 +1,12 @@
+---
+title: "disabled-filter"
+extensions:
+  comic:
+    enabled: false
+---
+
+## Filter
+
+::: {.speech}
+Hello.
+:::

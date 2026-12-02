@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- feat: Add the `enabled` option to turn the extension off on a page.
+  A page with `extensions.comic.enabled: false` renders without the comic filter, and the `bam` and `boom` shortcodes print nothing.
+
 ## 1.1.3 (2026-12-01)
 
 ### Refactoring

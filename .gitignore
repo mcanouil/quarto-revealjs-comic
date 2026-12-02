@@ -4,3 +4,5 @@
 /index.html
 /.quarto/
 **/*.quarto_ipynb
+/tests/_site/
+/tests/_extensions/

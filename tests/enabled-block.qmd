@@ -1,0 +1,9 @@
+---
+title: "enabled-block"
+---
+
+## Block
+
+{{< bam "POW!" >}}
+
+{{< boom "BOOM!" >}}

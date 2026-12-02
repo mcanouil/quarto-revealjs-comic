@@ -1,0 +1,10 @@
+---
+title: "disabled-inline"
+extensions:
+  comic:
+    enabled: false
+---
+
+## Inline
+
+Before {{< bam "POW!" >}} and {{< boom "BOOM!" >}} after.

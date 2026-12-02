@@ -1,0 +1,12 @@
+---
+title: "disabled-block"
+extensions:
+  comic:
+    enabled: false
+---
+
+## Block
+
+{{< bam "POW!" >}}
+
+{{< boom "BOOM!" >}}
