@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- build: Require Quarto 1.11.9 or later, which fixes the slide logo path for decks in a subfolder of a project that has a brand.
+
 ## 1.2.0 (2026-12-02)
 
 - feat: Add the `enabled` option to turn the extension off on a page.
