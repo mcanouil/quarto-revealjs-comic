@@ -1,0 +1,60 @@
+---
+title: "The Comic Format"
+subtitle: "Slides as a super-hero comic"
+format:
+  comic-revealjs:
+    controls: false
+    progress: false
+    slide-number: false
+    hash: true
+    view-distance: 10
+    embed-resources: true
+---
+
+## Chapter 1: The Setup {.section #setup}
+
+A section splash, with a starburst behind it.
+
+## A Single Panel {.panel #panel}
+
+Paper background, bold ink border, and a drop shadow: one comic panel.
+
+## {.action #action}
+
+POW!
+
+## Hero says... {.speech #speech}
+
+With great Quarto comes great responsibility.
+
+## Bubbles inside a panel {.panel #bubbles}
+
+::: {.speech}
+Use me when a character speaks mid-panel.
+:::
+
+::: {.thought}
+If the signal repeats every 11 minutes, the next pulse is in 3.
+:::
+
+::: {.shout}
+Stop right there!
+:::
+
+::: {.narration}
+Three minutes later, the city is quiet again.
+:::
+
+## The Confrontation {.panel #bam}
+
+{{< bam >}}
+
+{{< boom "KAPOW!" colour=blue top="12%" right="8%" rotate=-15 >}}
+
+::: {.caption}
+Meanwhile, at the observatory.
+:::
+
+## {.explosion #end}
+
+THE END

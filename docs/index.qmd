@@ -9,6 +9,7 @@ authors:
 page-layout: full
 title-block-style: none
 toc: false
+lightbox: auto
 anchor-sections: false
 ---
 
@@ -88,7 +89,29 @@ Each is a class on a heading or a div, or a shortcode, so the source stays markd
 
 [See a deck built by this site](preview.html).
 
-![](preview.html){.embed-art loading="lazy" title="A deck in the comic format" style="--atelier-embed-art-ratio: 1.78;"}
+![](preview.html){.embed-art .nolightbox loading="lazy" title="A deck in the comic format" fig-alt="The preview deck in the comic format, live in the page: a cover slide with a starburst, then chapter splashes, panels, speech bubbles and lettered bursts." style="--atelier-embed-art-ratio: 1.78;"}
+
+## See it in action
+
+The sample deck is the one this site builds, trimmed to the main slide classes.
+The clip turns its pages with the right arrow key.
+
+{{< clip assets/gallery/comic-clip.mp4 poster=assets/gallery/comic-poster.png autoplay loop >}}
+
+The slides below pick up where the clip stops.
+A speech slide and an explosion splash are each one class on a heading, the bubbles are divs inside a panel, and the bursts are shortcodes.
+
+::: {layout-ncol=2}
+
+![A speech slide](assets/gallery/comic-revealjs-speech.png){group="revealjs" fig-alt="A whole slide drawn as one large rounded speech bubble with a tail at the bottom left, reading With great Quarto comes great responsibility, under a hand-lettered label Hero says." width="1280" height="720" loading="lazy"}
+
+![Bubbles inside a panel](assets/gallery/comic-revealjs-bubbles.png){group="revealjs" fig-alt="A panel titled Bubbles inside a panel, holding a rounded speech bubble with a tail, an oval thought bubble with two small circles, a jagged yellow shout reading Stop right there! and a yellow narration box reading Three minutes later, the city is quiet again." width="1280" height="720" loading="lazy"}
+
+![BAM and KAPOW bursts](assets/gallery/comic-revealjs-bam.png){group="revealjs" fig-alt="A panel titled The Confrontation, with yellow BAM! lettering at the top left, a blue starburst lettered KAPOW! at the top right, and a yellow caption box reading Meanwhile, at the observatory." width="1280" height="720" loading="lazy"}
+
+![An explosion splash](assets/gallery/comic-revealjs-end.png){group="revealjs" fig-alt="A closing splash with the lettering THE END in yellow over a red and yellow round burst, with a faint ink star behind it." width="1280" height="720" loading="lazy"}
+
+:::
 
 ## Quick start
 
