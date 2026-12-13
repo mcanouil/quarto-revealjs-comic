@@ -14,10 +14,10 @@ shots:
     source: _output/comic.html
     kind: video
     viewport: {width: 960, height: 540}
-    aria-label: "A comic deck builds its cover, then turns from page to page: a chapter splash, a panel, an action burst and a speech bubble."
+    aria-label: "A comic deck builds its cover, then turns from page to page: a chapter splash, a panel, then an action burst."
     description: "The deck opens on its cover slide with a starburst behind it. The reader presses the right arrow key three times, and the title The Comic Format, the subtitle, then the author and date appear on the cover. Three more presses turn the page: first to the chapter splash Chapter 1: The Setup, then to the panel A Single Panel, then to the action slide with the burst POW!. The deck shows no controls, progress bar or slide number, only a small lightning bolt badge at the bottom left and a small starburst logo at the bottom right."
     steps:
-      - wait: 2500
+      - wait: 1200
       - press: ArrowRight
       - wait: 900
       - press: ArrowRight
@@ -43,17 +43,17 @@ shots:
       - press: ArrowRight
       - wait: 600
       - wait: 1500
-  - name: comic-revealjs-panel
+  - name: comic-revealjs-speech
     source: _output/comic.html
     kind: revealjs
-    target: "#/panel"
+    target: "#/speech"
     viewport: {width: 1280, height: 720}
     steps:
       - wait: 2500
-  - name: comic-revealjs-action
+  - name: comic-revealjs-end
     source: _output/comic.html
     kind: revealjs
-    target: "#/action"
+    target: "#/end"
     viewport: {width: 1280, height: 720}
     steps:
       - wait: 2500
