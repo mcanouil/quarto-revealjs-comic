@@ -119,6 +119,23 @@ shortcodes:
         minimum: 0
         description: "Non-negative data-fragment-index ordering the callout among the slide's fragments."
 
+attributes:
+  panel-tabset:
+    data-tab-active:
+      type: integer
+      default: 0
+      description: "Zero-based index of the tab shown when the tabset first appears."
+  Header:
+    data-comic-fit:
+      type: boolean
+      description: "Set to false on a slide to leave it at its natural size instead of scaling it to fit."
+    data-no-sound:
+      type: boolean
+      description: "Silence the page-turn sound for one slide; false leaves the sound on."
+    tabset-skip-pdf-clone:
+      type: boolean
+      description: "Set on a slide to show only the first tab of its tabset in a PDF export instead of one page per tab."
+
 formats:
   comic-revealjs: {}
 

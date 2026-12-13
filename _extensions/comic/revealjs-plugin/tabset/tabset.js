@@ -169,6 +169,13 @@ window.RevealJsTabset = function () {
         tabLinks[targetIndex].click();
       });
 
+      // The attribute opts out unless its value is false, no, off or 0.
+      function skipsPdfClone(slide) {
+        if (!slide.hasAttribute(SKIP_PDF_CLONE_ATTR)) return false;
+        const value = slide.getAttribute(SKIP_PDF_CLONE_ATTR).trim().toLowerCase();
+        return ["false", "no", "off", "0"].indexOf(value) === -1;
+      }
+
       /**
        * Update tab link and pane states for a given active tab index.
        * @param {Element} tabset The tabset container element.
@@ -260,7 +267,7 @@ window.RevealJsTabset = function () {
           const tabset = slide.querySelector(".panel-tabset");
           if (!tabset) return;
 
-          if (slide.hasAttribute(SKIP_PDF_CLONE_ATTR)) {
+          if (skipsPdfClone(slide)) {
             updateTabState(tabset, 0);
             return;
           }

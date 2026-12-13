@@ -3,6 +3,10 @@
 ## Unreleased
 
 - build: Require Quarto 1.11.9 or later, which fixes the slide logo path for decks in a subfolder of a project that has a brand.
+- fix: Treat `tabset-skip-pdf-clone` and `data-no-sound` with the value `false`, `no`, `off` or `0` as off. (#63)
+- fix: Declare the slide attributes `data-comic-fit`, `data-no-sound`, `tabset-skip-pdf-clone` and `data-tab-active` in the schema. (#63)
+- fix: Report a broken schema once per document under Quarto 1, instead of once for the filter and each shortcode.
+  Under q2, a `comic-revealjs` deck that uses `bam` or `boom` still reports twice. (#63)
 
 ## 1.2.0 (2026-12-02)
 
