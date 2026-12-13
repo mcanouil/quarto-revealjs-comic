@@ -104,6 +104,8 @@ format:
         - assets/theme.scss
 
 extensions:
+  clip:
+    strict: true
   # Quarto keeps the `website` block out of the metadata it hands to Lua
   # filters, so the social-metadata filter cannot read `website.site-url` to
   # build `og:url` and the canonical link. The anchor above republishes the same
