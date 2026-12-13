@@ -34,11 +34,6 @@ local callout = require(quarto.utils.resolve_path("_modules/callout.lua"):gsub("
 local check = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/schema-check.lua"):gsub("%.lua$", ""))
 local checker = require(quarto.utils.resolve_path("_modules/checker.lua"):gsub("%.lua$", ""))
 
---- The extension's filter is scoped to the `revealjs` format while its
---- shortcodes are not, so a document in another format expands this shortcode
---- without the filter ever loading. The check therefore runs from the
---- shortcode handler, which is the only place that sees every call.
-
 --- `check.shortcode` checks the document options once and renders nothing when
 --- `extensions.comic.enabled` is false.
 local function bam(args, kwargs)

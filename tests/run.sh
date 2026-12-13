@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Render the fixtures, check the `enabled` switch of the comic extension, and
-# check that a broken schema is reported once.
+# check how often a broken schema is reported: once under Quarto 1, and twice
+# under q2 for a comic-revealjs document that uses a shortcode.
 # Run from any directory: bash tests/run.sh
 # Set QUARTO to another renderer command, for example "q2".
 set -euo pipefail
