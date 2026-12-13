@@ -109,9 +109,9 @@ Themed table and blockquote inside a `.panel`.
 
 # Issue 02: The Investigation {.section}
 
-## Investigator's Notes {.panel}
+## Investigator's Notes {.panel tabset-skip-pdf-clone="true"}
 
-::: {.panel-tabset tabset-skip-pdf-clone="true"}
+::: {.panel-tabset}
 
 #### Narrative {.active}
 

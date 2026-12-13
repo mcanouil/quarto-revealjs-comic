@@ -17,16 +17,10 @@
 
 local helpers = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/pandoc-helpers.lua"):gsub("%.lua$", ""))
 
-local schema = require(quarto.utils.resolve_path("_vendor/quarto-wizard/schema.lua"):gsub("%.lua$", ""))
 local check = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/schema-check.lua"):gsub("%.lua$", ""))
+local checker = require(quarto.utils.resolve_path("_modules/checker.lua"):gsub("%.lua$", ""))
 
-local EXTENSION_NAME = "comic"
 local FORMAT_NAME = "comic-revealjs"
-
--- The schema check, built once. The validator is injected so the two vendored
--- sources stay independent of where the other was placed. A schema that cannot
--- be read is reported by the module and the render carries on.
-local checker = check.new(schema, EXTENSION_NAME)
 
 -- Check the document configuration, then the format options. `options` must
 -- run before `format`. The metadata is returned unchanged.

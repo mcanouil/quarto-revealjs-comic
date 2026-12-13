@@ -31,6 +31,13 @@ var RevealComicPageTurn = window.RevealComicPageTurn || (function () {
     return body && body.getAttribute("data-comic-sound") === "false";
   }
 
+  // The attribute opts out unless its value is false, no, off or 0.
+  function slideOptedOut(section) {
+    if (!section || !section.hasAttribute("data-no-sound")) return false;
+    var value = section.getAttribute("data-no-sound").trim().toLowerCase();
+    return ["false", "no", "off", "0"].indexOf(value) === -1;
+  }
+
   function prefersReducedMotion() {
     return window.matchMedia
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,7 +178,7 @@ var RevealComicPageTurn = window.RevealComicPageTurn || (function () {
   function onSlideChanged(event) {
     if (!event) return;
     var section = event.currentSlide;
-    if (section && section.hasAttribute("data-no-sound")) {
+    if (slideOptedOut(section)) {
       lastIndexH = event.indexh != null ? event.indexh : lastIndexH;
       lastIndexV = event.indexv != null ? event.indexv : lastIndexV;
       return;
