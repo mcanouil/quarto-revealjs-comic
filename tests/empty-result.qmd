@@ -1,0 +1,16 @@
+---
+title: "Calls that give an empty result"
+format: html
+---
+
+## Bam
+
+{{< bam "POW!" >}}
+
+before {{< bam "POW!" >}} after
+
+## Boom
+
+{{< boom "BOOM!" >}}
+
+before {{< boom "BOOM!" >}} after

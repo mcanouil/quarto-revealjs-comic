@@ -8,5 +8,6 @@ project:
     - disabled-block.qmd
     - disabled-inline.qmd
     - disabled-filter.qmd
+    - empty-result.qmd
 
 format: comic-revealjs

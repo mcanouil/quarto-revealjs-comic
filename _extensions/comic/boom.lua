@@ -40,7 +40,7 @@ local function boom(args, kwargs)
   checker:call("boom", args, kwargs)
 
   if not quarto.doc.is_format("revealjs") then
-    return pandoc.Null()
+    return {}
   end
   local text = "BOOM!"
   if args and args[1] then
