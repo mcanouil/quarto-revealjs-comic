@@ -7,6 +7,7 @@
 - fix: Declare the slide attributes `data-comic-fit`, `data-no-sound`, `tabset-skip-pdf-clone` and `data-tab-active` in the schema. (#63)
 - fix: Report a broken schema once per document under Quarto 1, instead of once for the filter and each shortcode.
   Under q2, a `comic-revealjs` deck that uses `bam` or `boom` still reports twice. (#63)
+- fix: A `bam` or `boom` call outside Reveal.js, such as on an HTML page, no longer shows `?lua-shortcode` on Quarto 2.
 
 ## 1.2.0 (2026-12-02)
 

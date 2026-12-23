@@ -32,6 +32,10 @@ for context in block inline; do
   # A disabled shortcode leaves no placeholder behind.
   check "disabled-${context}" '?bam\|?boom' 0
 done
+# Outside Reveal.js the result is empty: no callout and no placeholder.
+check empty-result 'action-callout' 0
+check empty-result 'boom-callout' 0
+check empty-result '?bam\|?boom' 0
 check enabled-filter 'speech-bubble' 1
 check disabled-filter 'speech-bubble' 0
 
