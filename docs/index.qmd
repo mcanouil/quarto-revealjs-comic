@@ -96,7 +96,7 @@ Each is a class on a heading or a div, or a shortcode, so the source stays markd
 The sample deck is the one this site builds, trimmed to the main slide classes.
 The clip turns its pages with the right arrow key.
 
-{{< clip assets/gallery/comic-clip.mp4 poster=assets/gallery/comic-poster.png autoplay loop >}}
+{{< clip assets/gallery/comic-clip.mp4 autoplay loop poster=assets/gallery/comic-poster.png >}}
 
 The slides below pick up where the clip stops.
 A speech slide and an explosion splash are each one class on a heading, the bubbles are divs inside a panel, and the bursts are shortcodes.
