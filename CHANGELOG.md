@@ -8,6 +8,7 @@
 - fix: Report a broken schema once per document under Quarto 1, instead of once for the filter and each shortcode.
   Under q2, a `comic-revealjs` deck that uses `bam` or `boom` still reports twice. (#63)
 - fix: A `bam` or `boom` call outside Reveal.js, such as on an HTML page, no longer shows `?lua-shortcode` on Quarto 2.
+- fix: Step every tabset of a slide with the fragments, in the order of the slide with the other fragments, and open the tab named by `data-tab-active`. (#67)
 
 ## 1.2.0 (2026-12-02)
 

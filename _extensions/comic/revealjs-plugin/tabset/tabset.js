@@ -10,20 +10,26 @@ window.RevealJsTabset = function () {
   return {
     id: "RevealJsTabset",
     init: function (deck) {
-      const TABLIST_SELECTOR = "ul.panel-tabset-tabby";
-      const TAB_SELECTOR = "ul.panel-tabset-tabby > li";
-      const TAB_LINK_SELECTOR = "ul.panel-tabset-tabby > li a";
+      const TRIGGER_CLASS = "panel-tabset-fragment";
       const SKIP_PDF_CLONE_ATTR = "data-tabset-skip-pdf-clone";
       const INITIAL_TAB_ATTR = "data-tab-active";
 
       /**
-       * Get all tab panes for a given tabset element.
+       * Get the tab links of a tabset, without those of a nested tabset.
        * @param {Element} tabset The tabset container element.
-       * @returns {HTMLCollection} Collection of tab pane elements.
+       * @returns {Element[]} Tab links.
+       */
+      function getTabLinks(tabset) {
+        return Array.from(tabset.querySelectorAll(":scope > ul.panel-tabset-tabby > li > a"));
+      }
+
+      /**
+       * Get the tab panes of a tabset, without those of a nested tabset.
+       * @param {Element} tabset The tabset container element.
+       * @returns {Element[]} Tab panes.
        */
       function getTabPanes(tabset) {
-        const tabContent = tabset.querySelector(".tab-content");
-        return tabContent ? tabContent.children : [];
+        return Array.from(tabset.querySelectorAll(":scope > .tab-content > div"));
       }
 
       /**
@@ -46,7 +52,7 @@ window.RevealJsTabset = function () {
        * @param {Element} tabset The tabset container element.
        */
       function applyAriaRoles(tabset) {
-        const tablist = tabset.querySelector(TABLIST_SELECTOR);
+        const tablist = tabset.querySelector(":scope > ul.panel-tabset-tabby");
         if (tablist) {
           tablist.setAttribute("role", "tablist");
           const tabItems = tablist.querySelectorAll(":scope > li");
@@ -61,29 +67,133 @@ window.RevealJsTabset = function () {
             }
           });
         }
-        const tabPanes = getTabPanes(tabset);
-        Array.from(tabPanes).forEach(function (pane) {
+        getTabPanes(tabset).forEach(function (pane) {
           pane.setAttribute("role", "tabpanel");
           pane.setAttribute("tabindex", "0");
         });
       }
 
+      function isStepped(tabset) {
+        return getTabLinks(tabset).length > 1;
+      }
+
       /**
-       * Initialise tabset fragments on ready.
-       * Adds ARIA roles, optionally activates a non-zero initial tab via
-       * `data-tab-active`, then sets up fragment indices for tab content and
-       * creates invisible fragment triggers for tab navigation.
+       * Get the fragments and stepped tabsets of a container, in document order,
+       * without those that belong to a stepped tabset inside it.
        */
-      deck.on("ready", function () {
-        const tabsetSlides = document.querySelectorAll(
-          ".reveal .slides section .panel-tabset",
-        );
+      function itemsOf(container) {
+        return Array.from(container.querySelectorAll(".fragment, .panel-tabset")).filter(function (el) {
+          if (el.classList.contains("panel-tabset") && !isStepped(el)) {
+            return el.classList.contains("fragment");
+          }
+          for (let up = el.parentElement; up && up !== container; up = up.parentElement) {
+            if (up.classList.contains("panel-tabset") && isStepped(up)) return false;
+          }
+          return true;
+        });
+      }
 
-        tabsetSlides.forEach(function (tabset) {
-          const tabs = tabset.querySelectorAll(TAB_SELECTOR);
-          const tabCount = tabs.length;
+      /**
+       * Group items as Reveal.js orders them: explicit indices first, ascending,
+       * equal values together, then one group for each element without an index.
+       */
+      function orderGroups(items) {
+        const indexed = new Map();
+        const unindexed = [];
+        items.forEach(function (el) {
+          const index = parseInt(el.getAttribute("data-fragment-index"), 10);
+          if (Number.isNaN(index)) {
+            unindexed.push([el]);
+          } else {
+            if (!indexed.has(index)) indexed.set(index, []);
+            indexed.get(index).push(el);
+          }
+        });
+        return Array.from(indexed.keys())
+          .sort(function (a, b) {
+            return a - b;
+          })
+          .map(function (key) {
+            return indexed.get(key);
+          })
+          .concat(unindexed);
+      }
 
-          if (tabCount === 0) {
+      function makeTrigger(tabset, step) {
+        const trigger = document.createElement("div");
+        trigger.className = TRIGGER_CLASS + " fragment";
+        trigger.dataset.tabIndex = step;
+        trigger.style.display = "none";
+        trigger.setAttribute("aria-hidden", "true");
+        tabset.appendChild(trigger);
+        return trigger;
+      }
+
+      function expandTabset(tabset) {
+        const groups = [];
+        if (tabset.classList.contains("fragment")) {
+          groups.push([tabset]);
+          tabset.querySelectorAll(":scope > .tab-content").forEach(function (content) {
+            content.classList.remove("fragment");
+            content.removeAttribute("data-fragment-index");
+          });
+        }
+        getTabPanes(tabset).forEach(function (pane, step) {
+          if (step > 0) groups.push([makeTrigger(tabset, step)]);
+          groups.push(...expandGroups(orderGroups(itemsOf(pane))));
+        });
+        return groups;
+      }
+
+      function expandGroups(groups) {
+        return groups.flatMap(function (group) {
+          const only = group.length === 1 ? group[0] : null;
+          return only && only.classList.contains("panel-tabset") && isStepped(only)
+            ? expandTabset(only)
+            : [group];
+        });
+      }
+
+      function visibleStep(tabset) {
+        let step = 0;
+        tabset.querySelectorAll(":scope > ." + TRIGGER_CLASS + ".visible").forEach(function (trigger) {
+          step = Math.max(step, parseInt(trigger.dataset.tabIndex, 10));
+        });
+        return step;
+      }
+
+      function initialTab(tabset) {
+        return parseIndex(tabset.getAttribute(INITIAL_TAB_ATTR), getTabLinks(tabset).length, 0);
+      }
+
+      function syncTabs() {
+        const slide = deck.getCurrentSlide();
+        if (!slide || deck.isPrintView() || deck.getConfig().fragments === false) return;
+        slide.querySelectorAll(".panel-tabset").forEach(function (tabset) {
+          if (!isStepped(tabset)) return;
+          const link = getTabLinks(tabset)[visibleStep(tabset) || initialTab(tabset)];
+          if (link.getAttribute("aria-selected") !== "true") link.click();
+        });
+      }
+
+      // The slides are numbered here, before Reveal.js gives each fragment an index.
+      const leafSlides = Array.from(deck.getRevealElement().querySelectorAll(".slides section")).filter(
+        function (slide) {
+          return !slide.querySelector("section");
+        },
+      );
+      leafSlides.forEach(function (slide) {
+        if (!Array.from(slide.querySelectorAll(".panel-tabset")).some(isStepped)) return;
+        expandGroups(orderGroups(itemsOf(slide))).forEach(function (group, index) {
+          group.forEach(function (el) {
+            el.setAttribute("data-fragment-index", index);
+          });
+        });
+      });
+
+      function prepareTabsets() {
+        document.querySelectorAll(".reveal .slides section .panel-tabset").forEach(function (tabset) {
+          if (getTabLinks(tabset).length === 0) {
             console.warn(
               "RevealJsTabset: encountered an empty .panel-tabset; skipping.",
               tabset,
@@ -93,80 +203,27 @@ window.RevealJsTabset = function () {
 
           applyAriaRoles(tabset);
 
-          if (tabCount === 1) return;
-
-          const initialTabIndex = parseIndex(
-            tabset.getAttribute(INITIAL_TAB_ATTR),
-            tabCount,
-            0,
-          );
+          const initialTabIndex = initialTab(tabset);
           if (initialTabIndex > 0) {
-            const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-            if (tabLinks[initialTabIndex]) {
-              tabLinks[initialTabIndex].click();
-            }
+            getTabLinks(tabset)[initialTabIndex].click();
           }
+        });
+        syncTabs();
+      }
 
-          const tabPanes = getTabPanes(tabset);
-          const parentNode = tabset.parentNode;
-          let currentIndex = 0;
-
-          for (let i = 0; i < tabCount; i++) {
-            if (tabPanes[i]) {
-              const fragmentsInPane = tabPanes[i].querySelectorAll(".fragment");
-              fragmentsInPane.forEach(function (fragment) {
-                fragment.setAttribute("data-fragment-index", currentIndex);
-                currentIndex++;
-              });
-            }
-
-            if (i < tabCount - 1) {
-              const fragmentDiv = document.createElement("div");
-              fragmentDiv.className = "panel-tabset-fragment fragment";
-              fragmentDiv.dataset.tabIndex = i + 1;
-              fragmentDiv.setAttribute("data-fragment-index", currentIndex);
-              fragmentDiv.style.display = "none";
-              fragmentDiv.setAttribute("aria-hidden", "true");
-              parentNode.appendChild(fragmentDiv);
-              currentIndex++;
-            }
-          }
+      // Tabby starts on DOMContentLoaded, which can come after the Reveal.js ready event.
+      deck.on("ready", function () {
+        if (document.readyState !== "loading") {
+          prepareTabsets();
+          return;
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+          setTimeout(prepareTabsets, 0);
         });
       });
 
-      /**
-       * Handle fragment shown events.
-       * When a tabset fragment is shown, click the corresponding tab.
-       */
-      deck.on("fragmentshown", function (event) {
-        if (!event.fragment.classList.contains("panel-tabset-fragment")) return;
-
-        const tabset = deck.getCurrentSlide().querySelector(".panel-tabset");
-        if (!tabset) return;
-
-        const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-        const tabIndex = parseIndex(event.fragment.dataset.tabIndex, tabLinks.length, -1);
-        if (tabIndex < 0) return;
-
-        tabLinks[tabIndex].click();
-      });
-
-      /**
-       * Handle fragment hidden events.
-       * When a tabset fragment is hidden (going backwards), click the previous tab.
-       */
-      deck.on("fragmenthidden", function (event) {
-        if (!event.fragment.classList.contains("panel-tabset-fragment")) return;
-
-        const tabset = deck.getCurrentSlide().querySelector(".panel-tabset");
-        if (!tabset) return;
-
-        const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-        const tabIndex = parseIndex(event.fragment.dataset.tabIndex, tabLinks.length, -1);
-        if (tabIndex < 0) return;
-
-        const targetIndex = tabIndex > 0 ? tabIndex - 1 : 0;
-        tabLinks[targetIndex].click();
+      ["slidechanged", "fragmentshown", "fragmenthidden"].forEach(function (name) {
+        deck.on(name, syncTabs);
       });
 
       // The attribute opts out unless its value is false, no, off or 0.
@@ -182,11 +239,7 @@ window.RevealJsTabset = function () {
        * @param {number} activeTabIndex The index of the tab to activate.
        */
       function updateTabState(tabset, activeTabIndex) {
-        if (!tabset) return;
-        const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-        const tabPanesArray = Array.from(getTabPanes(tabset));
-
-        tabLinks.forEach(function (link, index) {
+        getTabLinks(tabset).forEach(function (link, index) {
           const li = link.parentElement;
           const isActive = index === activeTabIndex;
 
@@ -195,7 +248,7 @@ window.RevealJsTabset = function () {
           link.setAttribute("tabindex", isActive ? "0" : "-1");
         });
 
-        tabPanesArray.forEach(function (panel, index) {
+        getTabPanes(tabset).forEach(function (panel, index) {
           const isActive = index === activeTabIndex;
 
           panel.classList.toggle("active", isActive);
@@ -226,72 +279,49 @@ window.RevealJsTabset = function () {
       /**
        * Handle PDF export mode.
        * When `pdfSeparateFragments` is enabled, update tab visibility based on the
-       * visible fragments (existing behaviour).
-       * Otherwise, clone each tabset slide so every tab appears on its own PDF
-       * page without affecting other fragments in the deck.
+       * visible fragments.
+       * Otherwise, clone each tabset slide once for each tab step, so every tab
+       * appears on its own PDF page without affecting other fragments in the deck.
        * Slides carrying `data-tabset-skip-pdf-clone` opt out of cloning.
        */
       deck.on("pdf-ready", function () {
-        const config = deck.getConfig();
-        const separateFragments = config.pdfSeparateFragments !== false;
-        const slides = document.querySelectorAll(".reveal .slides section");
-
-        if (separateFragments) {
-          slides.forEach(function (slide) {
-            const tabset = slide.querySelector(".panel-tabset");
-            if (!tabset) return;
-
-            const fragments = slide.querySelectorAll(".panel-tabset-fragment");
-            const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-            let activeTabIndex = 0;
-
-            fragments.forEach(function (fragment) {
-              if (fragment.classList.contains("visible")) {
-                const tabIndex = parseIndex(
-                  fragment.dataset.tabIndex,
-                  tabLinks.length,
-                  -1,
-                );
-                if (tabIndex > activeTabIndex) {
-                  activeTabIndex = tabIndex;
-                }
-              }
-            });
-
-            updateTabState(tabset, activeTabIndex);
-          });
-          return;
-        }
+        const separateFragments = deck.getConfig().pdfSeparateFragments !== false;
+        const slides = Array.from(document.querySelectorAll(".reveal .slides section")).filter(
+          function (slide) {
+            return !slide.querySelector("section");
+          },
+        );
 
         slides.forEach(function (slide) {
-          const tabset = slide.querySelector(".panel-tabset");
-          if (!tabset) return;
+          const tabsets = Array.from(slide.querySelectorAll(".panel-tabset")).filter(isStepped);
+          if (tabsets.length === 0) return;
 
-          if (skipsPdfClone(slide)) {
-            updateTabState(tabset, 0);
+          if (separateFragments) {
+            tabsets.forEach(function (tabset) {
+              updateTabState(tabset, visibleStep(tabset));
+            });
             return;
           }
 
-          const tabLinks = tabset.querySelectorAll(TAB_LINK_SELECTOR);
-          const tabCount = tabLinks.length;
-          if (tabCount <= 1) return;
+          tabsets.forEach(function (tabset) {
+            updateTabState(tabset, 0);
+          });
+          if (skipsPdfClone(slide)) return;
 
-          const pageElement = slide.closest(".pdf-page") || slide;
+          const triggers = Array.from(slide.querySelectorAll("." + TRIGGER_CLASS));
+          const order = [...triggers.keys()].sort(function (a, b) {
+            return triggers[a].dataset.fragmentIndex - triggers[b].dataset.fragmentIndex;
+          });
 
-          updateTabState(tabset, 0);
-
-          let insertAfter = pageElement;
-          for (let i = 1; i < tabCount; i++) {
-            const clone = pageElement.cloneNode(true);
+          let previous = slide.closest(".pdf-page") || slide;
+          order.forEach(function (position) {
+            const clone = previous.cloneNode(true);
             stripIds(clone);
-            const cloneTabset = clone.querySelector(".panel-tabset");
-            updateTabState(cloneTabset, i);
-            insertAfter.parentNode.insertBefore(
-              clone,
-              insertAfter.nextSibling,
-            );
-            insertAfter = clone;
-          }
+            const trigger = clone.querySelectorAll("." + TRIGGER_CLASS)[position];
+            updateTabState(trigger.parentElement, parseInt(trigger.dataset.tabIndex, 10));
+            previous.after(clone);
+            previous = clone;
+          });
         });
       });
     },
