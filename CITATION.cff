@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/mcanouil/quarto-revealjs-comic"
 url: "https://m.canouil.dev/quarto-revealjs-comic/"
 license: "MIT License"
-date-released: "2026-12-02"
-version: 1.2.0
+date-released: "2026-12-30"
+version: 1.2.1
