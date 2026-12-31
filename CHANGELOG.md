@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page. (#71)
+
 ## 1.2.1 (2026-12-30)
 
 - build: Require Quarto 1.11.9 or later, which fixes the slide logo path for decks in a subfolder of a project that has a brand.
