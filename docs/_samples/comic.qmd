@@ -11,23 +11,23 @@ format:
     embed-resources: true
 ---
 
-## Chapter 1: The Setup {.section #setup}
+## Chapter 1: The Setup {#setup .section}
 
 A section splash, with a starburst behind it.
 
-## A Single Panel {.panel #panel}
+## A Single Panel {#panel .panel}
 
 Paper background, bold ink border, and a drop shadow: one comic panel.
 
-## {.action #action}
+## {#action .action}
 
 POW!
 
-## Hero says... {.speech #speech}
+## Hero says... {#speech .speech}
 
 With great Quarto comes great responsibility.
 
-## Bubbles inside a panel {.panel #bubbles}
+## Bubbles inside a panel {#bubbles .panel}
 
 ::: {.speech}
 Use me when a character speaks mid-panel.
@@ -45,7 +45,7 @@ Stop right there!
 Three minutes later, the city is quiet again.
 :::
 
-## The Confrontation {.panel #bam}
+## The Confrontation {#bam .panel}
 
 {{< bam >}}
 
@@ -55,6 +55,6 @@ Three minutes later, the city is quiet again.
 Meanwhile, at the observatory.
 :::
 
-## {.explosion #end}
+## {#end .explosion}
 
 THE END
